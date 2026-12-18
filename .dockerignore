@@ -1,0 +1,8 @@
+# Never send research data or local results to the cloud build
+data/
+results/
+.venv/
+__pycache__/
+*.pyc
+.git/
+.firebase/

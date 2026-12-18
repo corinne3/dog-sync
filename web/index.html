@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dog-Sync — how does your dog walk with you?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Compare your dog with 120 dogs tracked by GPS (dog-human locomotor synchronization, Lamontagne et al.). Independent analysis.">
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f5f2; --line: #e6e6e6;
+    --ink: #191919; --ink-2: #666666;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --muted: #d9d9d9;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface: #191919; --surface-2: #232323; --line: #333333;
+            --ink: #efefef; --ink-2: #9c9c9c; --s1: #338ced; --s2: #e76624; --s3: #00a888;
+            --muted: #444444; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--surface-2); color: var(--ink); }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 28px; padding-bottom: 0; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .lead { color: var(--ink-2); margin: 0 0 18px; max-width: 680px; }
+  nav { display: flex; gap: 4px; }
+  nav button { border: 0; background: none; padding: 10px 14px; font: inherit; color: var(--ink-2);
+               border-bottom: 3px solid transparent; cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--s1); font-weight: 600; }
+  main .wrap { padding-top: 24px; padding-bottom: 48px; }
+  section[hidden] { display: none; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+          padding: 18px 20px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .q { margin-bottom: 18px; }
+  .q > label, .q > .label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { color: var(--ink-2); font-size: 0.88rem; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  input[type=number], input[type=text], select {
+    font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink); width: 110px; }
+  select { width: auto; }
+  input[type=text] { width: 180px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices label { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer;
+                   background: var(--surface); }
+  .choices input { position: absolute; opacity: 0; }
+  .choices input:checked + span { color: var(--s1); font-weight: 600; }
+  .choices label:has(input:checked) { border-color: var(--s1); }
+  .choices input:focus-visible + span { outline: 2px solid var(--s1); outline-offset: 3px; }
+  .btn { font: inherit; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer;
+         background: var(--s1); color: #fff; font-weight: 600; }
+  .btn.ghost { background: none; color: var(--s1); border: 1px solid var(--s1); }
+  .pos { margin: 4px 0; }
+  .research { color: var(--ink-2); font-size: 0.92rem; margin: 4px 0 0; }
+  .strip { margin-top: 10px; }
+  .strip svg { width: 100%; height: 46px; display: block; }
+  .shares { margin-top: 8px; display: grid; grid-template-columns: max-content 1fr max-content;
+            gap: 4px 10px; align-items: center; font-size: 0.9rem; }
+  .bar { height: 10px; border-radius: 0 4px 4px 0; background: var(--muted); }
+  .bar.on { background: var(--s1); }
+  .profile { border-left: 4px solid var(--s1); }
+  ul.tight { margin: 6px 0; padding-left: 20px; }
+  .limits { font-size: 0.9rem; color: var(--ink-2); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-2); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 16px; font-size: 0.88rem; color: var(--ink-2); margin: 6px 0; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .arch { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .arch .box { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+               background: var(--surface-2); font-size: 0.9rem; }
+  .arch .box b { display: block; }
+  .arch .arrow { align-self: center; color: var(--ink-2); }
+  footer { color: var(--ink-2); font-size: 0.85rem; }
+  footer .wrap { padding-bottom: 40px; }
+  .tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface);
+         padding: 6px 9px; border-radius: 6px; font-size: 0.85rem; opacity: 0; transition: opacity .1s; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Dog-Sync</h1>
+  <p class="lead">How does your dog walk with you? Answer 8 questions and see where your dog stands among
+    <b>120 dogs</b> tracked by GPS by Angélique Lamontagne and colleagues.</p>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="dog">My dog</button>
+    <button role="tab" aria-selected="false" data-tab="data">What the data say</button>
+    <button role="tab" aria-selected="false" data-tab="how">How it's built</button>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+
+<!-- ======================= MY DOG ======================= -->
+<section id="tab-dog">
+  <form id="form" class="card">
+    <div class="q"><label for="name">Your dog's name</label>
+      <input type="text" id="name" placeholder="e.g. Tobie"></div>
+
+    <div class="q"><span class="label">1. How far from you is your dog when you walk at a gentle pace, just the two of you?
+      <span class="hint">Give a range if it depends on the walk.</span></span>
+      <div class="row">between <input type="number" id="q1a" min="0" max="60" step="0.5" required> and
+        <input type="number" id="q1b" min="0" max="60" step="0.5" required> m
+        <select id="ctx" aria-label="Usual setting"><option>forest / countryside</option>
+          <option>park</option><option>town</option></select></div></div>
+
+    <div class="q"><span class="label">2. And when you stop?</span>
+      <div class="row">between <input type="number" id="q2a" min="0" max="60" step="0.5" required> and
+        <input type="number" id="q2b" min="0" max="60" step="0.5" required> m</div></div>
+
+    <div class="q"><span class="label">3. When you stop, does your dog stay right by you (less than 1 m)?</span>
+      <div class="choices" data-name="q3"></div></div>
+
+    <div class="q"><span class="label">4. When you speed up, your dog follows within…</span>
+      <div class="choices" data-name="q4"></div></div>
+
+    <div class="q"><label for="q5">5. How many times a minute does your dog look at you while walking?</label>
+      <input type="number" id="q5" min="0" max="60" step="0.5" required></div>
+
+    <div class="q"><span class="label">6. When other people walk with you, is your dog…</span>
+      <div class="choices" data-name="q6"></div></div>
+
+    <div class="q"><span class="label">7. When your dog walks with a dog it knows well, does it stay closer to that dog
+      than it stays to you on a walk?</span>
+      <div class="choices" data-name="q7"></div></div>
+
+    <div class="q"><span class="label">8. About your dog</span>
+      <div class="row">
+        <input type="number" id="age" min="0" max="25" step="0.5" placeholder="age" aria-label="Age (years)"> years
+        <select id="sex" aria-label="Sex"><option value="F">female</option><option value="M">male</option></select>
+        <select id="breed" aria-label="Breed type"><option value="shepherd">shepherd</option>
+          <option value="molossoid">molossoid</option><option value="other">other / mixed</option></select>
+      </div></div>
+
+    <div class="row">
+      <button class="btn" type="submit">See results</button>
+      <button class="btn ghost" type="button" id="example">Example: Tobie</button>
+    </div>
+  </form>
+  <div id="results"></div>
+</section>
+
+<!-- ======================= DATA ======================= -->
+<section id="tab-data" hidden></section>
+
+<!-- ======================= HOW ======================= -->
+<section id="tab-how" hidden>
+  <div class="card">
+    <h3>Architecture</h3>
+    <div class="arch">
+      <div class="box"><b>Data</b>3 GPS studies (OSF), 120 dogs, 4 samples/s</div><span class="arrow">→</span>
+      <div class="box"><b>Python</b>harmonization, quality checks, synthetic data</div><span class="arrow">→</span>
+      <div class="box"><b>BigQuery</b>SQL features, incl. speed cross-correlation</div><span class="arrow">→</span>
+      <div class="box"><b>BigQuery ML</b>k-means (patterns), logistic regression, explainability</div><span class="arrow">→</span>
+      <div class="box"><b>Python</b>HMM, automatic lag detection, exact SHAP, paired tests</div><span class="arrow">→</span>
+      <div class="box"><b>Firebase Hosting</b>this page: aggregated statistics only</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Method choices</h3>
+    <ul class="tight">
+      <li><b>Validated on synthetic data first</b>: 120 simulated dogs with known profiles and hidden states;
+        every method had to recover the truth (HMM: 85% of time steps; lag: exact median value).</li>
+      <li><b>Dog-level validation</b>: a dog is never in both the training and the test set.</li>
+      <li><b>Explainability</b>: BigQuery ML <code>ML.GLOBAL_EXPLAIN</code> and exact Shapley values
+        (every feature coalition, additivity check).</li>
+      <li><b>Privacy</b>: no raw time series and no per-dog rows on this page — only percentiles, shares and medians.</li>
+      <li><b>Zero budget</b>: BigQuery sandbox and Firebase Spark plan, no credit card.</li>
+    </ul>
+  </div>
+</section>
+</div></main>
+
+<footer><div class="wrap">
+  <p><b>Data and measurement methods come from the work of Angélique Lamontagne and colleagues:</b></p>
+  <ul class="tight">
+    <li>Lamontagne A., Legou T., Rauchbauer B., Grosbras M.-H., Fabre F., Gaunet F. (2023). Behavioural synchronization
+      and social referencing of dogs and humans: walking in dyad vs in group. <i>Animal Cognition</i>, 26(3), 1021–1034.
+      <a href="https://doi.org/10.1007/s10071-023-01750-9">doi:10.1007/s10071-023-01750-9</a></li>
+    <li>Lamontagne A., Legou T., Bedossa T., Gaunet F. (2025). Social modulation of dogs' behavioural synchronization
+      with humans: effect of number of people and owner's presence. <i>Animal Behaviour</i>, 219, 123019.
+      <a href="https://doi.org/10.1016/j.anbehav.2024.10.033">doi:10.1016/j.anbehav.2024.10.033</a></li>
+    <li>Lamontagne A. et al. (2025). Familiar Dog or Familiar Person: Who Do Pet Dogs Best Synchronize with?
+      <i>Animals</i>, 15, 505. <a href="https://doi.org/10.3390/ani15040505">doi:10.3390/ani15040505</a></li>
+    <li>Lamontagne A. (2021). Étude expérimentale de la synchronisation locomotrice du chien sur l'homme.
+      Veterinary thesis, Toulouse. <a href="https://dumas.ccsd.cnrs.fr/dumas-04050785v1">dumas-04050785</a></li>
+  </ul>
+  <p>Independent analysis by Corinne Bergès, not affiliated with the authors or their institutions.
+    Interpretations are my own. Only aggregated statistics are shown.</p>
+</div></footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

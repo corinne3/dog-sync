@@ -1,0 +1,26 @@
+# Données de recherche non publiques : JAMAIS sur GitHub
+data/raw/
+data/clean/
+
+# Données synthétiques : régénérées par src/make_synthetic.py (graine fixe)
+data/synthetic/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Secrets Google Cloud (clés de compte de service) — jamais sur GitHub
+*credentials*.json
+service-account*.json
+*-key.json
+client_secret*.json
+.env
+
+# Résultats (vrais : privés ; synthétiques : régénérables)
+results/
+
+# Firebase
+.firebase/
+firebase-debug.log
