@@ -104,14 +104,14 @@
 
     <div class="q"><span class="label">1. How far from you is your dog when you walk at a gentle pace, just the two of you?
       <span class="hint">Give a range if it depends on the walk.</span></span>
-      <div class="row">between <input type="number" id="q1a" min="0" max="60" step="0.5" required> and
-        <input type="number" id="q1b" min="0" max="60" step="0.5" required> m
+      <div class="row">between <input type="number" id="q1a" min="0" max="60" step="any" required> and
+        <input type="number" id="q1b" min="0" max="60" step="any" required> m
         <select id="ctx" aria-label="Usual setting"><option>forest / countryside</option>
           <option>park</option><option>town</option></select></div></div>
 
     <div class="q"><span class="label">2. And when you stop?</span>
-      <div class="row">between <input type="number" id="q2a" min="0" max="60" step="0.5" required> and
-        <input type="number" id="q2b" min="0" max="60" step="0.5" required> m</div></div>
+      <div class="row">between <input type="number" id="q2a" min="0" max="60" step="any" required> and
+        <input type="number" id="q2b" min="0" max="60" step="any" required> m</div></div>
 
     <div class="q"><span class="label">3. When you stop, does your dog stay right by you (less than 1 m)?</span>
       <div class="choices" data-name="q3"></div></div>
@@ -120,7 +120,7 @@
       <div class="choices" data-name="q4"></div></div>
 
     <div class="q"><label for="q5">5. How many times a minute does your dog look at you while walking?</label>
-      <input type="number" id="q5" min="0" max="60" step="0.5" required></div>
+      <input type="number" id="q5" min="0" max="60" step="any" required></div>
 
     <div class="q"><span class="label">6. When other people walk with you, is your dog…</span>
       <div class="choices" data-name="q6"></div></div>
@@ -131,7 +131,7 @@
 
     <div class="q"><span class="label">8. About your dog</span>
       <div class="row">
-        <input type="number" id="age" min="0" max="25" step="0.5" placeholder="age" aria-label="Age (years)"> years
+        <input type="number" id="age" min="0" max="25" step="any" placeholder="age" aria-label="Age (years)"> years
         <select id="sex" aria-label="Sex"><option value="F">female</option><option value="M">male</option></select>
         <select id="breed" aria-label="Breed type"><option value="shepherd">shepherd</option>
           <option value="molossoid">molossoid</option><option value="other">other / mixed</option></select>
