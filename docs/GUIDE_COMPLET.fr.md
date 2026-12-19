@@ -280,7 +280,22 @@ OPTIONS (model_type = 'LOGISTIC_REG', input_label_cols = ['latency_observed'],
 
 ---
 
-## 7. Commandes (Windows, venv activé)
+## 7. ⚠️ Avant un entretien ou une démo : recréer les tables BigQuery
+
+- Le **bac à sable BigQuery supprime les tables 60 jours après leur création**. Premier chargement : 18 décembre 2026 → tables supprimées **vers le 16 février 2027**.
+- **L'app en ligne n'est pas touchée** (elle lit `web/data.json`). Seuls les datasets BigQuery disparaissent : impossible alors de montrer les tables, les requêtes ou les modèles BigQuery ML.
+- **Avant tout entretien où je veux montrer BigQuery** (2 à 4 minutes, gratuit) :
+
+```
+cd C:\dev\dog-sync
+.venv\Scripts\activate
+gcloud auth application-default login          (seulement si la connexion a expiré)
+python src\bq_pipeline.py --source clean --step all
+```
+
+- À ouvrir ensuite dans la console : console.cloud.google.com/bigquery → projet `dog-sync-518117` → dataset `dog_sync` (tables, modèles `kmeans_k*` et `latency_logreg`).
+
+## 8. Commandes (Windows, venv activé)
 
 ```
 python src\harmonize.py
@@ -294,7 +309,7 @@ streamlit run app\streamlit_app.py         (test local de Streamlit)
 firebase deploy --only hosting             (mise en ligne)
 ```
 
-## 8. Glossaire express
+## 9. Glossaire express
 
 | Terme | En une phrase |
 |---|---|

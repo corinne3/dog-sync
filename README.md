@@ -50,6 +50,15 @@ BigQuery (free sandbox, no credit card): `gcloud auth application-default login`
 
 Apps: `python src/build_web.py --source synthetic` then `python -m http.server 8000 -d web` (static) or `streamlit run app/streamlit_app.py` (dynamic). Deploy: `firebase deploy --only hosting` (Spark plan) or `gcloud run deploy dog-sync --source . --region europe-west1` (needs billing).
 
+## Before a live demo: recreate the BigQuery tables
+
+The BigQuery **sandbox deletes tables 60 days after they are created**. The deployed app does not depend on them (it reads `web/data.json`), but the BigQuery datasets do. Before showing BigQuery or BigQuery ML live, recreate everything (2–4 minutes, free):
+
+```bash
+gcloud auth application-default login          # only if the login has expired
+python src/bq_pipeline.py --source clean --step all
+```
+
 ## Data
 
 The GPS and behaviour data come from the OSF projects linked in the data-availability statements of the articles below. They are **not included** in this repository; only code, synthetic data generators and aggregated statistics (percentiles, shares, medians) are published.
